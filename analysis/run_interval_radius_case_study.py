@@ -328,6 +328,8 @@ def draw_schematic(axis: plt.Axes) -> None:
     axis.plot([centres[1][0], centres[2][0]], [0, 0], color=PALETTE["orange"], linewidth=2.5, linestyle="--")
     axis.text(1.05, 1.25, "guaranteed", color=PALETTE["blue"], ha="center", fontsize=8)
     axis.text(3.5, 1.25, "radius-dependent", color=PALETTE["orange"], ha="center", fontsize=8)
+    axis.text(-0.83, 0.79, r"$r_i^+$", color=PALETTE["cyan"], fontsize=8)
+    axis.text(-0.32, 0.27, r"$r_i^-$", color=PALETTE["ink"], fontsize=8)
     axis.set_xlim(-1.2, 6.1)
     axis.set_ylim(-1.6, 1.7)
     axis.set_title("a", loc="left", fontweight="bold")
@@ -389,13 +391,16 @@ def make_figure(frame_table: pd.DataFrame, output: Path, primary_threshold_nm: f
         representative["component_count_upper"],
         color=PALETTE["cyan"],
         alpha=0.3,
-        label="exact interval",
+        label="_nolegend_",
     )
-    axes[1, 1].plot(representative["time_ms"], representative["component_count_lower"], color=PALETTE["blue"], linewidth=1.6)
-    axes[1, 1].plot(representative["time_ms"], representative["component_count_upper"], color=PALETTE["orange"], linewidth=1.6)
+    axes[1, 1].plot(representative["time_ms"], representative["component_count_lower"],
+                    color=PALETTE["blue"], linewidth=1.6, label=r"$G^+$")
+    axes[1, 1].plot(representative["time_ms"], representative["component_count_upper"],
+                    color=PALETTE["orange"], linewidth=1.6, label=r"$G^-$")
     axes[1, 1].set_xlabel("Saved physical time (ms)")
     axes[1, 1].set_ylabel("Number of connected components")
     axes[1, 1].set_title("d", loc="left", fontweight="bold")
+    axes[1, 1].legend(frameon=False, fontsize=8, loc="upper right")
     output.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(output, dpi=600, bbox_inches="tight")
     plt.close(fig)

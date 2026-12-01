@@ -10,7 +10,12 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "analysis"))
-from exact_endpoint_edge_moments import exact_edge_moments, frame_geometry  # noqa: E402
+from exact_endpoint_edge_moments import (  # noqa: E402
+    exact_edge_moments,
+    frame_geometry,
+    incident_covariance_sweep,
+    uniform_integral_of_product,
+)
 
 
 class ExactMomentTests(unittest.TestCase):
@@ -70,6 +75,28 @@ class ExactMomentTests(unittest.TestCase):
         # radius, E[p(U)^2]=1/3, so the covariance is 1/12.
         self.assertAlmostEqual(result["independent_uniform"]["variance_edges"], 2.0 / 3.0, places=12)
         self.assertAlmostEqual(result["common_uniform"]["variance_edges"], 1.0, places=12)
+
+    def test_sweep_matches_pairwise_integrals_with_steps_and_ramps(self):
+        rng = np.random.default_rng(1407)
+        for degree in (2, 5, 20):
+            for _ in range(12):
+                center = float(rng.uniform(0.1, 0.8))
+                specs = []
+                for edge in range(degree):
+                    other = 0.0 if edge % 3 == 0 else float(rng.uniform(0.05, 0.7))
+                    threshold = float(rng.uniform(-(center + other), center + other))
+                    specs.append((center, other, threshold))
+                probabilities = [uniform_integral_of_product(spec) for spec in specs]
+                pairwise_twice = 2.0 * sum(
+                    uniform_integral_of_product(specs[e], specs[f])
+                    - probabilities[e] * probabilities[f]
+                    for e in range(degree) for f in range(e + 1, degree)
+                )
+                self.assertAlmostEqual(
+                    incident_covariance_sweep(specs, probabilities),
+                    pairwise_twice,
+                    delta=1e-9 * max(1.0, abs(pairwise_twice)),
+                )
 
 
 if __name__ == "__main__":

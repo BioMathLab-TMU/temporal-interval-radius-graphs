@@ -3,8 +3,8 @@
 
 The input is one fixed interval-radius geometry. All varied radius factors are
 uniform on [-1, 1]. The independent law uses one factor per node; the shared
-law uses one factor for all varied nodes. Piecewise-linear conditional edge
-probabilities and a threshold sweep replace Monte Carlo at these two limits.
+law uses one factor for all varied nodes. Piecewise-affine or step conditional
+edge probabilities and a threshold sweep replace Monte Carlo at these two limits.
 Floating-point arithmetic is used for breakpoints and quadrature.
 """
 from __future__ import annotations
@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import sys
 from pathlib import Path, PurePosixPath
 
@@ -100,6 +101,73 @@ def uniform_integral_of_product(first: tuple[float, float, float],
     return float(np.clip(total, 0.0, 1.0))
 
 
+def incident_covariance_sweep(specs: list[tuple[float, float, float]],
+                              probabilities: list[float]) -> float:
+    """Return 2*sum of covariances for edges incident to one varied node.
+
+    Each conditional edge probability is a clipped affine function when the
+    other endpoint varies, or a step function when its radius is fixed. The
+    sum is piecewise affine, so its variance is integrated after sorting at
+    most two breakpoints per incident edge.
+    """
+    if len(specs) < 2:
+        return 0.0
+    events: list[tuple[float, float, float]] = []
+    initial_values: list[float] = []
+    initial_slopes: list[float] = []
+    individual_variances: list[float] = []
+    for spec, probability in zip(specs, probabilities):
+        center, other, threshold = spec
+        initial_values.append(float(conditional_probability(np.asarray(-1.0), *spec)))
+        individual_variances.append(
+            uniform_integral_of_product(spec, spec) - probability * probability
+        )
+        if other == 0.0:
+            step = threshold / center
+            if -1.0 < step < 1.0:
+                events.append((step, 0.0, 1.0))
+            initial_slopes.append(0.0)
+        else:
+            low = (threshold - other) / center
+            high = (threshold + other) / center
+            ramp_slope = center / (2.0 * other)
+            initial_slopes.append(ramp_slope if low <= -1.0 < high else 0.0)
+            if -1.0 < low < 1.0:
+                events.append((low, ramp_slope, 0.0))
+            if -1.0 < high < 1.0:
+                events.append((high, -ramp_slope, 0.0))
+
+    segments: list[tuple[float, float, float]] = []
+    left = -1.0
+    value = math.fsum(initial_values)
+    slope = math.fsum(initial_slopes)
+    for position, delta_slope, jump in sorted(events):
+        width = position - left
+        if width > 0.0:
+            segments.append((width, value, slope))
+            value += slope * width
+            left = position
+        slope += delta_slope
+        value += jump
+    if left < 1.0:
+        segments.append((1.0 - left, value, slope))
+
+    mean = math.fsum(
+        width * (start + slope * width / 2.0)
+        for width, start, slope in segments
+    ) / 2.0
+    variance_of_sum = math.fsum(
+        width * (start - mean) ** 2
+        + (start - mean) * slope * width * width
+        + slope * slope * width**3 / 3.0
+        for width, start, slope in segments
+    ) / 2.0
+    covariance_twice = variance_of_sum - math.fsum(individual_variances)
+    if covariance_twice < -1e-8 * max(1.0, variance_of_sum):
+        raise AssertionError("negative incident covariance")
+    return max(0.0, covariance_twice)
+
+
 def exact_edge_moments(geometry: dict, width: float) -> dict:
     """Return exact edge-count means and variances conditional on geometry."""
     nodes = geometry["nominal"]
@@ -122,22 +190,20 @@ def exact_edge_moments(geometry: dict, width: float) -> dict:
         else:
             raise AssertionError("an uncertain edge must have a varying endpoint")
     independent_variance = float(np.sum(probs * (1.0 - probs)))
-    covariance_sum = 0.0
+    covariance_twice: list[float] = []
     covariance_pairs = 0
     for node, edges in enumerate(incident):
         if len(edges) < 2:
             continue
-        for a in range(len(edges)):
-            e = edges[a]
-            other_e = int(uj[e] if int(ui[e]) == node else ui[e])
-            spec_e = (float(b[node]), float(b[other_e]), float(thresholds[e]))
-            for f in edges[a + 1:]:
-                other_f = int(uj[f] if int(ui[f]) == node else ui[f])
-                spec_f = (float(b[node]), float(b[other_f]), float(thresholds[f]))
-                joint = uniform_integral_of_product(spec_e, spec_f)
-                covariance_sum += joint - probs[e] * probs[f]
-                covariance_pairs += 1
-    independent_variance += 2.0 * covariance_sum
+        specs = []
+        for edge in edges:
+            other = int(uj[edge] if int(ui[edge]) == node else ui[edge])
+            specs.append((float(b[node]), float(b[other]), float(thresholds[edge])))
+        covariance_twice.append(
+            incident_covariance_sweep(specs, [float(probs[edge]) for edge in edges])
+        )
+        covariance_pairs += len(edges) * (len(edges) - 1) // 2
+    independent_variance += math.fsum(covariance_twice)
     if independent_variance < -1e-8:
         raise AssertionError("negative independent variance")
     independent_variance = max(0.0, independent_variance)

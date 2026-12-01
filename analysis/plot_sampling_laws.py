@@ -77,8 +77,8 @@ def plot(source: Path, moments_source: Path, output: Path) -> None:
             for row in report["records"] if row["n_varied_nodes"] == size
         ])
         for values, x, color, marker, label in (
-            (sampled, size * .975, BLUE, "o", "1,024 draws"),
-            (exact, size * 1.025, ORANGE, "D", "Exact moments"),
+            (sampled, size * .975, BLUE, "o", "1,024 draws (run IQR)"),
+            (exact, size * 1.025, ORANGE, "D", "Exact moments (run IQR)"),
         ):
             median = float(np.median(values))
             axes[2].errorbar(x, median,

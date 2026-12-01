@@ -179,6 +179,11 @@ reproduced from the hash-checked trajectories with
 `data/derived/exact_endpoint_edge_moments_0p05.json` and
 `data/derived/exact_endpoint_edge_moments_0p10.json`; they are distinct from
 finite Monte Carlo summaries.
+For independent node radii, the current implementation integrates the
+piecewise-affine or step conditional probabilities by a per-node breakpoint
+sweep. This replaces a quadratic sum over pairs of incident uncertain edges;
+the archived moment values agree with a full replay at widths 0.05 and 0.10
+to floating-point precision.
 Generate the source-backed comparison figure with:
 
 ```bash
