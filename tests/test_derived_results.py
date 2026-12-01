@@ -133,7 +133,7 @@ class IntervalRadiusCaseStudyResultsTests(unittest.TestCase):
 
     def test_radius_baselines_respect_exact_envelopes(self) -> None:
         report = json.loads((RESULTS / "radius_baseline_comparison.json").read_text(encoding="utf-8"))
-        self.assertEqual(report["schema"], "radius-baselines-2")
+        self.assertEqual(report["schema"], "radius-baselines-3")
         self.assertTrue(report["source_hashes_checked"])
         records = report["records"]
         self.assertEqual(len(records), 15)

@@ -98,12 +98,14 @@ from timing. The comparison is workload- and implementation-specific.
 
 One middle frame per hash-verified HDF5 run, using a 0.10 radius half-width
 for type-1 nodes and a 2 nm surface-gap threshold. Schema
-`radius-baselines-2` records exact endpoint edge counts and largest-component
+`radius-baselines-3` records exact endpoint edge counts and largest-component
 fractions. `sampling.independent_uniform` gives independent uniform radii for
 each varying node; `sampling.common_uniform` uses one shared uniform factor
 for all varying radii in a graph. Each law has a reproducible seed and nested
 64- and 1024-draw summaries of sampled edge-count and largest-component
-spans, endpoint hits, and component-count ranges. The span fraction divides
+spans, sample standard deviations, 5th/95th percentiles, endpoint hits,
+and component-count ranges. `n_varied_nodes` counts varied radii in each
+frame. The span fraction divides
 the sampled range by the exact endpoint range; it is null when the exact
 range is zero. `type_pair_cutoffs` records the nominal-gap shift coefficient
 for each type pair and whether it is constant; the equality flags check both
@@ -111,6 +113,15 @@ endpoint edge sets. `scalar_edge_disagreement` is the symmetric difference
 between the single edge-count-matched cutoff and the possible pair set.
 Neither law is inferred from biological data. No Monte Carlo value is used
 as a substitute for the deterministic endpoint certificate.
+
+## Exact edge-count moments
+
+`data/derived/exact_endpoint_edge_moments_0p05.json` and
+`data/derived/exact_endpoint_edge_moments_0p10.json` record conditional first
+and second edge-count moments for the independent-uniform and common-factor
+uniform laws on the 15 archived middle frames and nine synthetic finite
+disk-graph checks. The values come from piecewise integrals and threshold
+sweeps, not Monte Carlo. They do not describe measured protein-radius laws.
 
 ## `data/derived/bbbc039_radius_graph.json`
 
@@ -121,3 +132,13 @@ and endpoint edge/component summaries at 0 and 2 pixel surface gaps.
 Three fields have fewer than two decoded objects and therefore have no
 graph summaries. Equivalent-circle radii are computed from segmented pixel
 areas; the 10% interval is a declared sensitivity scenario.
+
+## `data/derived/bbbc039_structure.json`
+
+For all 200 source masks, the file records object counts and, for the 197
+fields with at least two objects, structural graph summaries at zero and
+two-pixel surface gaps. The guaranteed-graph isolated fraction and largest
+component, ambiguous edges inside and across guaranteed components,
+component mergers, and best field-specific scalar-cutoff mismatch are
+reported per field. The source archive is verified by SHA-256. The interval
+is a declared geometric scenario, not estimated segmentation uncertainty.

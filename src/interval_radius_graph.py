@@ -429,7 +429,13 @@ def build_interval_radius_graph(
         candidate_pairs = np.empty((0, 2), dtype=np.int64)
     else:
         candidate_pairs = _normalise_pairs(
-            cKDTree(positions).query_pairs(maximum_reach, output_type="ndarray")
+            # Different floating-point distance kernels can disagree by a few
+            # ulps at equality. Expand only candidate generation; the original
+            # gap threshold below still decides whether an edge is present.
+            cKDTree(positions).query_pairs(
+                maximum_reach + 8.0 * np.finfo(np.float64).eps * max(maximum_reach, 1.0),
+                output_type="ndarray",
+            )
         )
 
     if len(candidate_pairs):

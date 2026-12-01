@@ -82,6 +82,22 @@ class IntervalRadiusGraphTests(unittest.TestCase):
         np.testing.assert_array_equal(result.guaranteed_pairs, np.array([[0, 1]]))
         self.assertEqual(len(result.radius_dependent_pairs), 0)
 
+    def test_candidate_search_keeps_a_pair_at_floating_point_boundary(self) -> None:
+        # This orientation was missed by the unpadded cKDTree query although
+        # the classifier's np.linalg.norm distance equals the original reach.
+        positions = np.array([
+            [0.0, 0.0],
+            [-4.316334285355909, -182.17910384005305],
+        ])
+        radius = np.full(2, 88.69082394083578)
+        threshold = 4.848581821382283
+        reach = 2.0 * radius[0] + threshold
+        self.assertLessEqual(np.linalg.norm(positions[1]), reach)
+        result = MODULE.build_interval_radius_graph(
+            positions, radius, radius, threshold,
+        )
+        np.testing.assert_array_equal(result.guaranteed_pairs, [[0, 1]])
+
     def test_invalid_radius_interval_is_rejected(self) -> None:
         with self.assertRaises(ValueError):
             MODULE.build_interval_radius_graph(
@@ -124,6 +140,19 @@ class IntervalRadiusGraphTests(unittest.TestCase):
         )
         self.assertTrue(result.realizable)
         self.assertTrue(np.isinf(result.strict_margin_nm))
+
+    def test_noncomplete_intermediate_pattern_has_positive_margin(self) -> None:
+        positions = np.array([[0.0, 0.0], [2.0, 0.0], [4.0, 0.0]])
+        result = MODULE.realize_edge_pattern(
+            positions, np.full(3, 0.6), np.full(3, 1.2),
+            0.0, np.array([[0, 1]]),
+        )
+        self.assertTrue(result.realizable)
+        self.assertGreater(result.strict_margin_nm, 0.5)
+        graph = MODULE.build_interval_radius_graph(
+            positions, result.radii_nm, result.radii_nm, 0.0,
+        )
+        np.testing.assert_array_equal(graph.guaranteed_pairs, [[0, 1]])
 
     def test_two_disjoint_edges_can_be_infeasible_inside_graph_sandwich(self) -> None:
         # Vertices of a regular tetrahedron have equal pairwise distance 1.

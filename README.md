@@ -27,6 +27,8 @@ zero-dimensional persistence deaths with Kruskal's algorithm.
 | `tests/` | Unit tests and validation tests for the published derived results |
 | `analysis/run_interval_radius_case_study.py` | Standalone HDF5 analysis and local figure-generation workflow |
 | `analysis/benchmark_pair_search.py` | Exact spatial-search benchmark against blocked all-pairs enumeration |
+| `analysis/exact_endpoint_edge_moments.py` | Conditional edge-count moments for the two radius laws reported in the article |
+| `analysis/analyze_bbbc039_structure.py` | Independent mask-field connectivity and scalar-cutoff audit |
 | `src/critical_width_sweep.py` | Exact pairwise width events, endpoint component sweeps, and ambiguity quotient |
 | `analysis/analyze_critical_widths.py` | Hash-checked structural audit of 15 saved frames |
 | `analysis/plot_critical_width_audit.py` | Rebuild the private manuscript's structural audit figure from derived JSON |
@@ -171,6 +173,12 @@ observables lie within their exact endpoint bounds. It also verifies whether
 pair-type-specific nominal-gap cutoffs reproduce both endpoint edge sets,
 while retaining the single scalar cutoff as a simplified illustration.
 Neither stochastic law estimates the biological distribution of radii.
+The article's exact edge-count moments under these two stipulated laws are
+reproduced from the hash-checked trajectories with
+`analysis/exact_endpoint_edge_moments.py`. The archived outputs are
+`data/derived/exact_endpoint_edge_moments_0p05.json` and
+`data/derived/exact_endpoint_edge_moments_0p10.json`; they are distinct from
+finite Monte Carlo summaries.
 Generate the source-backed comparison figure with:
 
 ```bash
@@ -192,9 +200,22 @@ python analysis/analyze_bbbc039_masks.py \
   --output data/derived/bbbc039_radius_graph.json
 ```
 
-The code uses independently annotated two-dimensional nuclei masks as
+The code uses publicly released, expert-annotated two-dimensional nuclei masks as
 spatial input. Equivalent-circle radii and a 10% interval are explicit
 analysis choices, not measured uncertainties in the original dataset.
+The structural comparison reported in the article is reproduced with:
+
+```bash
+python analysis/analyze_bbbc039_structure.py \
+  --masks-zip /path/to/BBBC039/masks.zip \
+  --output data/derived/bbbc039_structure.json
+```
+
+The script checks the official mask archive's SHA-256 before processing.
+The per-field output is committed here; it records ambiguous edges crossing
+guaranteed components, component mergers, isolation, largest-component
+fractions, and the best field-specific scalar cutoff. No raw image is
+committed. Results describe geometric sensitivity, not physical cell contact.
 
 ## Reproduce the pair-search benchmark
 
@@ -226,8 +247,10 @@ and versioned software DOI may be added when those identifiers exist.
 This work is based upon research funded by Iran National Science Foundation
 (INSF) under project No. 4029556.
 
-## License status
+## License
 
-No reuse license is currently asserted. Please contact the authors before
-reusing code or data. The authors will select an explicit code and data license
-after confirming institutional and funder requirements.
+Code is released under the [MIT license](LICENSE). Author-created derived
+CSV/JSON data in `data/derived/` are released under
+[CC BY 4.0](LICENSE-DATA.md). These licenses do not cover excluded raw HDF5
+trajectories, third-party microscopy archives, or unpublished manuscript and
+figure files.

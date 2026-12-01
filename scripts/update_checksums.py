@@ -11,7 +11,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 INCLUDED = [
     "analysis/analyze_bbbc039_masks.py",
+    "analysis/analyze_bbbc039_structure.py",
     "analysis/compare_radius_uncertainty_baselines.py",
+    "analysis/exact_endpoint_edge_moments.py",
     "analysis/plot_sampling_laws.py",
     "analysis/analyze_critical_widths.py",
     "analysis/benchmark_pair_search.py",
@@ -19,7 +21,10 @@ INCLUDED = [
     "analysis/plot_critical_width_audit.py",
     "data/derived/critical_widths.json",
     "data/derived/bbbc039_radius_graph.json",
+    "data/derived/bbbc039_structure.json",
     "data/derived/radius_baseline_comparison.json",
+    "data/derived/exact_endpoint_edge_moments_0p05.json",
+    "data/derived/exact_endpoint_edge_moments_0p10.json",
     "data/derived/interval_radius_case_study.json",
     "data/derived/interval_radius_frame_metrics.csv",
     "data/derived/interval_radius_trajectory_summary.csv",

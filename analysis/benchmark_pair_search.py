@@ -85,8 +85,11 @@ def tree_search(
     if reach < 0:
         empty = np.empty((0, 2), dtype=np.int64)
         return 0, empty, empty
+    # Match the production candidate query: enlarge only the search reach,
+    # then classify edges at the original threshold below.
+    query_reach = reach + 8.0 * np.finfo(np.float64).eps * max(reach, 1.0)
     candidates = np.asarray(
-        cKDTree(positions).query_pairs(reach, output_type="ndarray"), dtype=np.int64
+        cKDTree(positions).query_pairs(query_reach, output_type="ndarray"), dtype=np.int64
     ).reshape(-1, 2)
     if not len(candidates):
         return 0, candidates, candidates
