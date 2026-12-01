@@ -123,5 +123,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
     result = analyze(args.masks_zip)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    with args.output.open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(json.dumps(result, indent=2) + "\n")
     print(f"BBBC039_STRUCTURE_OK fields={len(result['records'])}")
