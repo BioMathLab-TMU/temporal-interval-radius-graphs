@@ -31,7 +31,7 @@ zero-dimensional persistence deaths with Kruskal's algorithm.
 | `analysis/analyze_bbbc039_structure.py` | Independent mask-field connectivity and scalar-cutoff audit |
 | `src/critical_width_sweep.py` | Exact pairwise width events, endpoint component sweeps, and ambiguity quotient |
 | `analysis/analyze_critical_widths.py` | Hash-checked structural audit of 15 saved frames |
-| `analysis/plot_critical_width_audit.py` | Rebuild the private manuscript's structural audit figure from derived JSON |
+| `analysis/plot_critical_width_audit.py` | Rebuild the structural audit figure from derived JSON |
 | `analysis/benchmark_width_sweep.py` | Compare width-event union-find with repeated sparse endpoint summaries |
 | `data/derived/` | Frame-level metrics, trajectory summaries, and analysis metadata |
 | `data/provenance/` | File-level run provenance and SHA-256 identifiers for the raw trajectories |
@@ -184,7 +184,7 @@ Generate the source-backed comparison figure with:
 ```bash
 python analysis/plot_sampling_laws.py \
   --source data/derived/radius_baseline_comparison.json \
-  --output /path/to/private/article/figures/Fig3.png
+  --output /path/to/output/Fig3.png
 ```
 
 ## Independent microscopy-mask application
