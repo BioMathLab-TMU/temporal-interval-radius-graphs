@@ -34,6 +34,7 @@ zero-dimensional persistence deaths with Kruskal's algorithm.
 | `analysis/plot_critical_width_audit.py` | Rebuild the structural audit figure from derived JSON |
 | `analysis/benchmark_width_sweep.py` | Compare width-event union-find with repeated sparse endpoint summaries |
 | `data/derived/` | Frame-level metrics, trajectory summaries, and analysis metadata |
+| `analysis/analyze_bbbc039_alpha_sensitivity.py` | Recompute interval-width sensitivity across public BBBC039 masks |
 | `data/provenance/` | File-level run provenance and SHA-256 identifiers for the raw trajectories |
 | `data/raw/README.md` | Raw-data scope and archival policy |
 | `scripts/verify_release.py` | One-command integrity and regression verification |
@@ -97,6 +98,21 @@ The archived sensitivity design is:
 These interval widths are declared sensitivity scenarios, not fitted
 probability distributions and not direct experimental estimates of Synapsin
 radius dynamics.
+
+For the independent BBBC039 mask illustration, `data/derived/bbbc039_alpha_sensitivity.json`
+contains the 197 usable fields at radius half-widths 0, 0.025, 0.05, and 0.10,
+and surface gaps 0 and 2 pixels. Recompute it from the official `masks.zip`:
+
+```bash
+python analysis/analyze_bbbc039_alpha_sensitivity.py \
+  --masks-zip /path/to/BBBC039/masks.zip \
+  --output data/reproduced/bbbc039_alpha_sensitivity.json
+```
+
+The script checks the archive SHA-256 before decoding. The 10% endpoints are
+independently cross-checked against the earlier archived BBBC039 results by
+`tests/test_bbbc039_alpha_sensitivity.py`. The interval widths are geometric
+sensitivity scenarios, not measured segmentation error.
 Use `--run-id RUN_ID` to reproduce one trajectory first; the comparison script
 accepts either a subset or all 15 runs.
 
